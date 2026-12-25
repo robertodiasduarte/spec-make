@@ -68,13 +68,16 @@ def erros(texto: str) -> list[str]:
         err.append("ordem diferente de pacote, atestado, Release")
     if sum("scripts/package.sh" in p for p in ps) != 1:
         err.append("o pacote é gerado mais de uma vez: o zip publicado pode não ser o atestado")
+    if sum(bool(re.search(r"action-gh-release@|\bgh release\b|/releases\b", p)) for p in ps) != 1:
+        err.append("há mais de um passo que publica Release")
     for cmd in ANTES:
-        if not any(cmd in p for p in ps[:i_sums]):
+        if not any(re.search(r"^\s*run: %s( -v)?$" % re.escape(cmd), p, re.M) for p in ps[:i_sums]):
             err.append("saiu de antes do pacote: " + cmd)
     if not re.search(r"^\s*subject-checksums: dist/SHA256SUMS\.txt$", ps[i_att], re.M):
         err.append("o atestado não é sobre o dist/SHA256SUMS.txt")
     meio = "".join(ps[i_att + 1:i_pub])
-    if not ("steps.attest.outputs.bundle-path" in meio and 'cp "$BUNDLE" dist/atestado.sigstore.json' in meio
+    if not (re.search(r"^\s*BUNDLE: \$\{\{ steps\.attest\.outputs\.bundle-path \}\}$", meio, re.M)
+            and re.search(r'^\s*cp "\$BUNDLE" dist/atestado\.sigstore\.json$', meio, re.M)
             and re.search(r"^\s*id: attest$", ps[i_att], re.M)):
         err.append("o atestado não é copiado para dist/ antes da Release")
     for arq in ("dist/*.zip", "dist/SHA256SUMS.txt", "dist/atestado.sigstore.json"):
@@ -121,6 +124,13 @@ class FalhaNoAtestadoNaoPublica(unittest.TestCase):
             "pacote refeito depois do atestado": (t.replace('          cp "$BUNDLE"', "          bash scripts/package.sh\n"
                                                             '          cp "$BUNDLE"'), "mais de uma vez"),
             "disparo também por branch": (t.replace('    tags: ["v*"]', '    tags: ["v*"]\n    branches: [main]'), "disparo"),
+            "cópia do atestado que engole a falha": (t.replace("dist/atestado.sigstore.json\n          python3",
+                                                              "dist/atestado.sigstore.json || true\n          python3"),
+                                                    "não é copiado"),
+            "outra publicação antes do atestado": (t.replace(att, "      - name: Cedo\n        run: gh release create x\n\n"
+                                                             + att), "mais de um passo que publica"),
+            "gate que engole a falha": (t.replace("bash scripts/publish-check.sh", "bash scripts/publish-check.sh || true"),
+                                        "saiu de antes"),
             "sem os testes": (t.replace("python3 -m unittest discover -s tests -t tests", "true"), "saiu de antes"),
         }
         for nome, (m, motivo) in mutantes.items():
