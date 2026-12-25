@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.5.1 — 2026-12
+
+- A partir desta versão, cada zip sai com uma assinatura digital criada pelo próprio GitHub na hora da publicação. Com o
+  `atestado.sigstore.json`, publicado junto dos zips, um comando mostra se o arquivo que você tem é o que foi publicado
+  aqui, sem alteração. Não precisa de conta no GitHub.
+- O README explica o que é a assinatura, como conferir no Mac e no Windows e o que ela não diz: ela não prova que a skill
+  é segura nem que está certa. As notas da versão trazem o comando pronto para cada zip.
+- As Releases passam a ser imutáveis: depois de publicada, uma versão não aceita troca de arquivo nem de tag.
+- As 5 skills não mudaram: o conteúdo é o da v1.5.0.
+
 ## v1.5.0 — 2026-10
 
 - Você pode anexar o arquivo real da rotina (extrato, nota fiscal, folha, CSV com CNPJ ou CPF) no Brainstorm, no Define, no
