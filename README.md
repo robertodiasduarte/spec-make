@@ -78,7 +78,7 @@ Para começar: *"Use a skill spec-make-brainstorm. Quero automatizar: [a rotina 
 
 ## 🔏 Conferir a assinatura de uma skill
 
-**O que é.** Toda versão publicada aqui sai com uma assinatura digital, como um lacre de fábrica. Ela é criada pelo próprio GitHub no momento da publicação, e ninguém consegue alterar o arquivo sem que a conferência acuse.
+**O que é.** A partir da v1.5.1, toda versão publicada aqui sai com uma assinatura digital, como um lacre de fábrica. Ela é criada pelo próprio GitHub no momento da publicação, e ninguém consegue alterar o arquivo sem que a conferência acuse.
 
 **Por que importa.** Uma skill é uma instrução que a sua IA obedece. Se alguém alterar o arquivo no caminho (num grupo, num e-mail, num site que copia o material), a sua IA passa a obedecer a outra pessoa. A conferência mostra, em 1 minuto, se o arquivo que você tem é exatamente o que foi publicado aqui.
 
